@@ -1,0 +1,10 @@
+{
+  "name": "sori",
+  "version": "2.1.0",
+  "description": "Sori · 소리 — Hangeul-first Korean learning PWA with Pinyin & English bridge and offline female neural audio.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "generate-audio": "node scripts/generate-audio.js"
+  }
+}

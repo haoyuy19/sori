@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sori · 소리</title>
+
+  <!-- PWA & iPhone Home Screen Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sori">
+  <meta name="theme-color" content="#fbf8f3">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-layout" id="appLayout">
+    <!-- Collapsible Navigation Sidebar (Left on Desktop, Collapsible Top Drawer on Mobile) -->
+    <aside class="nav-sidebar" id="navSidebar" aria-label="Learning Sections 学习导航">
+      <div class="sidebar-top">
+        <div class="brand">
+          <img class="brand-logo" src="./icons/icon.svg" alt="Sori logo" width="40" height="40">
+          <div class="brand-text">
+            <h1>Sori <span class="cn-sub">소리</span></h1>
+            <p class="subtitle">韩文 · 拼音 · English</p>
+          </div>
+        </div>
+        <button class="sidebar-toggle-btn" id="btnToggleSidebar" type="button" title="Collapse/Expand Sidebar · 折叠或展开导航" aria-expanded="true">
+          ☰
+        </button>
+      </div>
+
+      <div class="nav-sections" id="navSections">
+        <div class="nav-group">
+          <div class="nav-group-label">Alphabet · 字母基础</div>
+          <button class="nav-item active" data-mode="cards" type="button">
+            <span class="nav-ico">가</span>
+            <span class="nav-label">Letters 字母卡片</span>
+          </button>
+          <button class="nav-item" data-mode="flashcards" type="button">
+            <span class="nav-ico">🗂</span>
+            <span class="nav-label">Flashcards 闪卡</span>
+          </button>
+          <button class="nav-item" data-mode="syllable" type="button">
+            <span class="nav-ico">🧩</span>
+            <span class="nav-label">Syllable 拼字</span>
+          </button>
+          <button class="nav-item" data-mode="quiz" type="button">
+            <span class="nav-ico">🎧</span>
+            <span class="nav-label">Quiz 听音辨字</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Daily Life · 实战场景</div>
+          <button class="nav-item" data-mode="numbers" type="button">
+            <span class="nav-ico">12</span>
+            <span class="nav-label">Numbers 数字</span>
+          </button>
+          <button class="nav-item" data-mode="restaurant" type="button">
+            <span class="nav-ico">🍲</span>
+            <span class="nav-label">Restaurant 点餐</span>
+          </button>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="progress-meta">
+            <span>Letters 进度: <strong id="masteredCount">0</strong>/24</span>
+            <span id="ttsEngineIndicator" class="engine-chip">Offline</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" id="progressBarTrack">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+          </div>
+          <div class="sidebar-utility-btns">
+            <button id="btnAudioSettings" class="pill-btn" type="button">
+              <span class="dot-status" id="ttsStatusDot"></span>
+              <span>Audio 语音</span>
+            </button>
+            <button id="btnIphoneSetup" class="pill-btn" type="button">
+              <span>iPhone 安装</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Right Workspace -->
+    <div class="app-main">
+      <!-- Compact Mobile Top Header & Training Wheels Bar -->
+      <header class="mobile-topbar">
+        <button class="mobile-menu-btn" id="btnMobileMenu" type="button" aria-expanded="false">
+          <span>☰</span>
+          <span id="mobileCurrentSection">Letters 字母卡片</span>
+          <span class="chevron">▾</span>
+        </button>
+        <div class="mobile-top-actions">
+          <span id="mobileMasteredBadge" class="mobile-progress-pill" title="Mastered Letters · 已掌握进度">0/24</span>
+          <button id="btnAudioSettingsMobile" class="pill-btn compact" type="button" title="Audio Settings">
+            <span class="dot-status" id="ttsStatusDotMobile"></span>
+            <span>语音</span>
+          </button>
+          <button id="btnIphoneSetupMobile" class="pill-btn compact" type="button" title="iPhone Setup">
+            <span>安装</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Training Wheels & Filters Bar -->
+      <section class="controls-bar" id="controlsBar">
+        <div class="controls-inner">
+          <div class="control-group" id="trainingWheelsGroup">
+            <span class="control-label">Hints 辅助:</span>
+            <button class="toggle-chip active" id="togglePronunciation" type="button" aria-pressed="true">Pronunciation 发音</button>
+            <button class="toggle-chip active" id="toggleMeaning" type="button" aria-pressed="true">Meaning 释义</button>
+            <button class="toggle-chip preset-chip" id="toggleHangeulOnly" type="button" aria-pressed="false">Hangeul Only 纯韩文</button>
+            <button class="toggle-chip speed-chip" id="toggleSpeed" type="button">1.0x 常速</button>
+          </div>
+
+          <div class="control-group filter-group" id="filterGroup">
+            <button class="filter-tab active" data-filter="all" type="button">All 全部 <span class="count" id="countAll">24</span></button>
+            <button class="filter-tab" data-filter="consonant" type="button">Consonants 辅音 <span class="count" id="countConsonant">14</span></button>
+            <button class="filter-tab" data-filter="vowel" type="button">Vowels 元音 <span class="count" id="countVowel">10</span></button>
+            <button class="filter-tab" data-filter="unlearned" type="button">To Learn 待掌握 <span class="count" id="countUnlearned">24</span></button>
+            <button class="filter-tab" data-filter="learned" type="button">Mastered 已掌握 <span class="count" id="countLearned">0</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Content Views -->
+      <main class="main-content" id="mainContent">
+        <!-- View 1: Letters (1 Card Per Screen) -->
+        <section id="viewCards" class="view-section active">
+          <div class="jamo-ribbon" id="jamoRibbon" aria-label="Quick jump to Jamo 快速跳转"></div>
+          <div class="single-card-stage" id="cardsGrid"></div>
+        </section>
+
+        <!-- View 2: Flashcards -->
+        <section id="viewFlashcards" class="view-section" hidden>
+          <div class="flashcard-stage" id="flashcardStage"></div>
+        </section>
+
+        <!-- View 3: Quiz -->
+        <section id="viewQuiz" class="view-section" hidden>
+          <div class="quiz-stage" id="quizStage"></div>
+        </section>
+
+        <!-- View 4: Syllable Lab -->
+        <section id="viewSyllable" class="view-section" hidden>
+          <div class="syllable-stage" id="syllableStage"></div>
+        </section>
+
+        <!-- View 5: Numbers Learning -->
+        <section id="viewNumbers" class="view-section" hidden>
+          <div class="numbers-stage" id="numbersStage"></div>
+        </section>
+
+        <!-- View 6: Korean Restaurant Order (Kong Sarang) -->
+        <section id="viewRestaurant" class="view-section" hidden>
+          <div class="restaurant-stage" id="restaurantStage"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Modal: Audio & External TTS Settings -->
+  <div id="modalAudio" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalAudioTitle">
+      <div class="modal-header">
+        <h2 id="modalAudioTitle">Audio &amp; External TTS · 语音引擎设置</h2>
+        <button class="icon-close" data-close-modal="modalAudio" type="button" aria-label="Close 关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Plays real Korean female neural audio (<code>ko-KR-SunHiNeural</code>) cached offline in <code>audio/</code>.<br>
+          <span class="zh-desc">使用已离线缓存的韩语女声神经网络音频（支持无网络本地播放）。</span>
+        </p>
+
+        <div class="setting-row">
+          <label for="selectTtsProvider">External TTS Provider · 外部语音引擎</label>
+          <select id="selectTtsProvider">
+            <option value="auto">Auto 自动 (Offline Cache → Edge Female → Google TTS)</option>
+            <option value="edge">Microsoft Edge Neural (ko-KR-SunHiNeural · 女声默认)</option>
+            <option value="google">Google Translate TTS (Zero-install 零配置)</option>
+            <option value="openai">OpenAI TTS API (tts-1 / nova)</option>
+            <option value="elevenlabs">ElevenLabs Multilingual v2</option>
+            <option value="shortcuts">iPhone Apple Shortcuts (shortcuts://)</option>
+            <option value="browser">Browser SpeechSynthesis (Last-resort 备用)</option>
+          </select>
+        </div>
+
+        <div class="setting-row" id="edgeVoiceRow">
+          <label for="selectEdgeVoice">Edge Neural Voice · 微软神经网络音色 (Female Default 女声默认)</label>
+          <select id="selectEdgeVoice">
+            <option value="ko-KR-SunHiNeural">SunHi 선희 (Female 女声 · 首尔标准 · Recommended)</option>
+            <option value="ko-KR-InJoonNeural">InJoon 인준 (Male 男声 · 首尔标准)</option>
+          </select>
+        </div>
+
+        <div class="setting-row" id="apiKeyRow" hidden>
+          <label for="inputApiKey">API Key · 密钥</label>
+          <input id="inputApiKey" type="password" placeholder="sk-... or ElevenLabs key" autocomplete="off">
+        </div>
+
+        <div class="setting-row" id="shortcutNameRow" hidden>
+          <label for="inputShortcutName">iOS Shortcut Name · 快捷指令名称</label>
+          <input id="inputShortcutName" type="text" value="SpeakKorean" placeholder="SpeakKorean">
+        </div>
+
+        <div class="tts-diag-box" id="ttsDiagBox">Checking offline cache...</div>
+
+        <div class="modal-actions">
+          <button id="btnTestAudio" class="btn-secondary" type="button">Test Audio 测试发音 (“안녕하세요”)</button>
+          <button id="btnPrecacheAudio" class="btn-primary" type="button">Preload All Offline Clips 预缓存全部音频</button>
+        </div>
+        <div id="precacheProgress" class="precache-progress" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: iPhone Home Screen Setup -->
+  <div id="modalIphone" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalIphoneTitle">
+      <div class="modal-header">
+        <h2 id="modalIphoneTitle">iPhone Home Screen Setup · 手机主屏幕安装</h2>
+        <button class="icon-close" data-close-modal="modalIphone" type="button" aria-label="Close 关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="lan-box" id="lanUrlBox">
+          <span class="lan-label">Open on iPhone Safari (same Wi-Fi) · 同一 Wi-Fi 下用 iPhone Safari 打开:</span>
+          <code id="lanUrlText">http://localhost:8765</code>
+        </div>
+        <ol class="setup-steps">
+          <li><strong>Start on Mac:</strong> Run <code>./start.sh</code> in Terminal.</li>
+          <li><strong>Open in iPhone Safari:</strong> Visit the LAN address above.</li>
+          <li><strong>Add to Home Screen:</strong> Tap <strong>Share (□↑)</strong> → <strong>Add to Home Screen 添加到主屏幕</strong>.</li>
+          <li><strong>Offline Forever:</strong> Once opened once, all audio &amp; lessons work offline—no need to keep Terminal open!</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script src="./hangeul.js"></script>
+  <script src="./data-extra.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
